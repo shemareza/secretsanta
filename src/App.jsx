@@ -136,21 +136,26 @@ export default function App() {
     const finalCategory = addingFor.category || newItem.category || 'General';
     const itemsRef = collection(db, WISH_COLLECTION);
     
+    // Save the payload we want to send to the database
+    const payload = {
+      recipient: addingFor.person,
+      title: newItem.title,
+      brand: newItem.brand,
+      price: newItem.price,
+      link: newItem.link,
+      description: newItem.description,
+      category: finalCategory,
+      purchased: false,
+      addedAt: Date.now(),
+      addedBy: currentUser
+    };
+
+    // INSTANT UI UPDATE: Clear and hide the form immediately before waiting for the database
+    setNewItem({ title: '', brand: '', price: '', link: '', description: '', category: '' });
+    setAddingFor(null);
+    
     try {
-      await addDoc(itemsRef, {
-        recipient: addingFor.person,
-        title: newItem.title,
-        brand: newItem.brand,
-        price: newItem.price,
-        link: newItem.link,
-        description: newItem.description,
-        category: finalCategory,
-        purchased: false,
-        addedAt: Date.now(),
-        addedBy: currentUser
-      });
-      setNewItem({ title: '', brand: '', price: '', link: '', description: '', category: '' });
-      setAddingFor(null);
+      await addDoc(itemsRef, payload);
     } catch (err) {
       console.error("Error adding item:", err);
     }
@@ -244,6 +249,30 @@ export default function App() {
     currentUser, 
     ...ALLOWED_NAMES.filter(name => name !== currentUser)
   ];
+
+  const renderAddForm = (targetPerson, isMyList, targetCategory) => (
+    <form onSubmit={handleAddItem} className="bg-rose-50 p-5 rounded-2xl border border-rose-100 space-y-4 shadow-inner mt-4">
+      <h4 className="font-bold text-rose-800 mb-2">
+        Add a {targetCategory ? `new ${targetCategory} idea` : 'brand new idea'} {isMyList ? 'for yourself' : `for ${targetPerson}`}
+      </h4>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input required type="text" placeholder="Gift Name (e.g. Salt & Pepper Shakers)" value={newItem.title} onChange={e => setNewItem({...newItem, title: e.target.value})} className="px-4 py-2 rounded-lg border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 w-full" />
+        
+        {!targetCategory && (
+          <input type="text" placeholder="Category (e.g. Clothing, Home)" value={newItem.category} onChange={e => setNewItem({...newItem, category: e.target.value})} className="px-4 py-2 rounded-lg border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 w-full" />
+        )}
+
+        <textarea placeholder="Description or Notes" value={newItem.description} onChange={e => setNewItem({...newItem, description: e.target.value})} className={`px-4 py-2 rounded-lg border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 w-full resize-none ${!targetCategory ? 'col-span-1 md:col-span-2' : ''}`} rows="2" />
+        <input type="text" placeholder="Brand (Optional)" value={newItem.brand} onChange={e => setNewItem({...newItem, brand: e.target.value})} className="px-4 py-2 rounded-lg border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 w-full" />
+        <input type="text" placeholder="Price (e.g. $$, or $25)" value={newItem.price} onChange={e => setNewItem({...newItem, price: e.target.value})} className="px-4 py-2 rounded-lg border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 w-full" />
+        <input type="text" placeholder="Link (Optional URL)" value={newItem.link} onChange={e => setNewItem({...newItem, link: e.target.value})} className="px-4 py-2 rounded-lg border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 w-full col-span-1 md:col-span-2" />
+      </div>
+      <div className="flex gap-2 justify-end pt-2">
+        <button type="button" onClick={() => setAddingFor(null)} className="px-4 py-2 text-gray-500 hover:text-gray-700 font-semibold">Cancel</button>
+        <button type="submit" className="px-6 py-2 bg-rose-700 hover:bg-rose-800 text-white rounded-lg font-bold shadow-md transition-colors">Add to List</button>
+      </div>
+    </form>
+  );
 
   return (
     <div className="min-h-screen bg-[#f9faf9] pb-20">
@@ -445,6 +474,9 @@ export default function App() {
                                 </button>
                              ) : null}
                           </div>
+
+                          {/* Inline form for specific category */}
+                          {addingFor?.person === person && addingFor?.category === category && renderAddForm(person, isMyList, category)}
                         </div>
                       ))}
                     </div>
@@ -452,29 +484,8 @@ export default function App() {
 
                   {/* Add Item Form Toggle (General or Specific Category) */}
                   <div className="mt-6 pt-4">
-                    {addingFor?.person === person ? (
-                      <form onSubmit={handleAddItem} className="bg-rose-50 p-5 rounded-2xl border border-rose-100 space-y-4 shadow-inner">
-                        <h4 className="font-bold text-rose-800 mb-2">
-                          Add a {addingFor.category ? `new ${addingFor.category} idea` : 'brand new idea'} {isMyList ? 'for yourself' : `for ${person}`}
-                        </h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <input required type="text" placeholder="Gift Name (e.g. Salt & Pepper Shakers)" value={newItem.title} onChange={e => setNewItem({...newItem, title: e.target.value})} className="px-4 py-2 rounded-lg border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 w-full" />
-                          
-                          {/* Only show category input if we aren't adding to a specific pre-existing category */}
-                          {!addingFor.category && (
-                            <input type="text" placeholder="Category (e.g. Clothing, Home)" value={newItem.category} onChange={e => setNewItem({...newItem, category: e.target.value})} className="px-4 py-2 rounded-lg border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 w-full" />
-                          )}
-
-                          <textarea placeholder="Description or Notes" value={newItem.description} onChange={e => setNewItem({...newItem, description: e.target.value})} className={`px-4 py-2 rounded-lg border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 w-full resize-none ${!addingFor.category ? 'col-span-1 md:col-span-2' : ''}`} rows="2" />
-                          <input type="text" placeholder="Brand (Optional)" value={newItem.brand} onChange={e => setNewItem({...newItem, brand: e.target.value})} className="px-4 py-2 rounded-lg border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 w-full" />
-                          <input type="text" placeholder="Price (e.g. $$, or $25)" value={newItem.price} onChange={e => setNewItem({...newItem, price: e.target.value})} className="px-4 py-2 rounded-lg border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 w-full" />
-                          <input type="text" placeholder="Link (Optional URL)" value={newItem.link} onChange={e => setNewItem({...newItem, link: e.target.value})} className="px-4 py-2 rounded-lg border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 w-full col-span-1 md:col-span-2" />
-                        </div>
-                        <div className="flex gap-2 justify-end pt-2">
-                          <button type="button" onClick={() => setAddingFor(null)} className="px-4 py-2 text-gray-500 hover:text-gray-700 font-semibold">Cancel</button>
-                          <button type="submit" className="px-6 py-2 bg-rose-700 hover:bg-rose-800 text-white rounded-lg font-bold shadow-md transition-colors">Add to List</button>
-                        </div>
-                      </form>
+                    {addingFor?.person === person && addingFor?.category === null ? (
+                      renderAddForm(person, isMyList, null)
                     ) : (
                       <div className={`border-t pt-4 flex justify-center ${isMyList ? 'border-rose-100' : 'border-emerald-100'}`}>
                         <button 
