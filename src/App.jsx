@@ -14,60 +14,17 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 // NOTE: We assign this to the global 'window.db' so the rest of the code finds it easily!
-window.db = getFirestore(app); 
+const db = getFirestore(app);
+// --- Constants ---
 const ALLOWED_NAMES = ['Leda', 'Ramtin', 'Sherry', 'Mojgan', 'Aria', 'Ahva', 'Mike', 'Sammy', 'Shema'];
 const WISH_COLLECTION = 'wishlistItems';
-
-// --- Seed Data ---
-const INITIAL_DATA = [
-  { recipient: 'Shema', title: 'Bobbie goods - Day to night', category: 'Coloring Books', price: '$', link: 'https://bobbiegoods.com/collections/coloring-books/products/day-to-night-coloring-book' },
-  { recipient: 'Shema', title: 'Bobbie goods - On the job', category: 'Coloring Books', price: '$', link: 'https://bobbiegoods.com/collections/coloring-books/products/on-the-job-coloring-book' },
-  { recipient: 'Shema', title: 'Bobbie goods - Summer break', category: 'Coloring Books', price: '$', link: 'https://bobbiegoods.com/collections/coloring-books/products/imperfect-summer-break-coloring-book' },
-  { recipient: 'Shema', title: 'Coco wyo - Girl moments', category: 'Coloring Books', price: '$', link: 'https://cocowyo.com/products/girl-moments-coloring-book-vol-3' },
-  { recipient: 'Shema', title: 'Coco wyo - Cozy cafe', category: 'Coloring Books', price: '$', link: 'https://cocowyo.com/products/cozy-cafe-coloring-book' },
-  { recipient: 'Shema', title: 'Pottery barn frames in dark walnut (need 2 different sizes)', category: 'Home', price: '$' },
-  { recipient: 'Shema', title: 'Hobby cart with organizers', description: 'To fit 320 alcohol markers. Consult Sammy!', category: 'Home', price: '$' },
-  { recipient: 'Shema', title: 'Lucky honey pilates socks', category: 'Clothing', price: '$' },
-  { recipient: 'Shema', title: 'Lip mask', category: 'Beauty', price: '$' },
-  { recipient: 'Shema', title: 'New balance 204l', description: 'Size 7', category: 'Clothing', price: '$' },
-  { recipient: 'Shema', title: 'Posca markers - 5 br', category: 'Art Supplies', price: '$$' },
-  { recipient: 'Shema', title: 'Posca markers - 62 count', category: 'Art Supplies', price: '$$' },
-  { recipient: 'Shema', title: 'Posca markers - 16 count', category: 'Art Supplies', price: '$$' },
-  { recipient: 'Shema', title: 'Magsafe charger in sand', category: 'Tech', price: '$$' },
-  { recipient: 'Shema', title: 'Othello cardigan in perfect green', description: 'Size Small', category: 'Clothing', price: '$$' },
-  { recipient: 'Shema', title: 'Apple air tags', category: 'Tech', price: '$$' },
-  { recipient: 'Shema', title: 'Calpak expandable tote in Walnut', category: 'Accessories', price: '$$$' },
-  { recipient: 'Shema', title: 'Dome huggies', category: 'Earrings', price: '$$$' },
-  { recipient: 'Shema', title: 'Figure hoops', category: 'Earrings', price: '$$$' },
-  { recipient: 'Shema', title: 'Coach bag', category: 'Accessories', price: '$$$' },
-  { recipient: 'Sherry', title: 'Face cream', category: 'Beauty' },
-  { recipient: 'Sherry', title: 'Salt and pepper shaker', category: 'Home' },
-  { recipient: 'Sherry', title: 'Queen size fitted sheets (Only)', category: 'Home' },
-  { recipient: 'Sherry', title: 'Open front sweater', description: 'Large or Extra Large', category: 'Clothing' },
-  { recipient: 'Sherry', title: 'Pillows', category: 'Home' },
-  { recipient: 'Sherry', title: 'Drawing pencils', description: 'With different shades', category: 'Art Supplies' },
-  { recipient: 'Sherry', title: 'Laundry basket', category: 'Home' },
-  { recipient: 'Leda', title: 'Cute kindle case for 11th gen paperwhite signature', description: 'Must have hand grip', category: 'Tech Accessories' },
-  { recipient: 'Leda', title: 'Lucky honey pilates socks', category: 'Clothing' },
-  { recipient: 'Leda', title: 'Barnes and noble gift card', category: 'Gift Cards' },
-  { recipient: 'Leda', title: 'Nordstrom rack gift card', category: 'Gift Cards' },
-  { recipient: 'Leda', title: 'Amazon Item 1', category: 'General', link: 'https://a.co/d/0aEqGmb2' },
-  { recipient: 'Leda', title: 'Amazon Item 2', category: 'General', link: 'https://a.co/d/0hDaih0k' },
-  { recipient: 'Leda', title: 'Amazon Item 3', category: 'General', link: 'https://a.co/d/0e7boC96' },
-  { recipient: 'Leda', title: 'Amazon Item 4', category: 'General', link: 'https://a.co/d/05p2fXBR' },
-  { recipient: 'Leda', title: 'Amazon Item 5', category: 'General', link: 'https://a.co/d/001DHo7a' },
-  { recipient: 'Leda', title: 'GLDN micro signet ring duo set', description: 'Initials R, L, Size 6', category: 'Jewelry', link: 'https://gldn.com/collections/personalized-jewelry/products/micro-signet-ring-duo-set' },
-  { recipient: 'Leda', title: 'Cartier watch (Panthere de Cartier)', category: 'Jewelry', link: 'https://www.cartier.com/en-us/watches/collections/panthere-de-cartier/panthere-de-cartier-watch-CRWSPN0016.html' },
-  { recipient: 'Ramtin', title: 'Surprise me', category: 'General' }
-];
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [loginName, setLoginName] = useState('');
-  const [dbConnected, setDbConnected] = useState(false);
   const [items, setItems] = useState([]);
-  const [hasSeeded, setHasSeeded] = useState(false);
   const [loginError, setLoginError] = useState('');
+  const [isSeeding, setIsSeeding] = useState(false);
   
   // Object to track adding state: { person: 'Name', category: 'Category' }
   const [addingFor, setAddingFor] = useState(null); 
@@ -83,7 +40,7 @@ export default function App() {
   // New Item Form State
   const [newItem, setNewItem] = useState({ title: '', brand: '', price: '', link: '', description: '', category: '' });
   
-  // Edit State (Shema & Sammy Only)
+  // Edit State
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({});
   
@@ -94,14 +51,7 @@ export default function App() {
   useEffect(() => {
     if (!currentUser) return;
 
-    if (typeof db === 'undefined' || !db) {
-      console.warn("Database not connected, using initial seed data.");
-      setItems(INITIAL_DATA.map((item, index) => ({ id: `local-${index}`, purchased: false, ...item })));
-      setDbConnected(false);
-      return;
-    }
-
-    const itemsRef = collection(db, 'artifacts', 'secretsanta', 'public', 'data', WISH_COLLECTION);
+    const itemsRef = collection(db, WISH_COLLECTION);
     
     const unsubscribe = onSnapshot(itemsRef, (snapshot) => {
       const fetchedItems = snapshot.docs.map(doc => ({
@@ -109,18 +59,12 @@ export default function App() {
         ...doc.data()
       }));
       setItems(fetchedItems);
-      setDbConnected(true);
-
-      if (fetchedItems.length === 0 && !hasSeeded) {
-        setHasSeeded(true);
-        seedDatabase();
-      }
     }, (error) => {
       console.error("Error fetching items:", error);
     });
 
     return () => unsubscribe();
-  }, [currentUser, hasSeeded]);
+  }, [currentUser]);
 
   // 2. Countdown Timer
   useEffect(() => {
@@ -156,28 +100,6 @@ export default function App() {
     }));
   };
 
-  const seedDatabase = async () => {
-    if (!dbConnected || typeof db === 'undefined') return;
-    const itemsRef = collection(db, 'artifacts', 'secretsanta', 'public', 'data', WISH_COLLECTION);
-    for (const item of INITIAL_DATA) {
-      try {
-        await addDoc(itemsRef, {
-          recipient: item.recipient,
-          title: item.title,
-          brand: item.brand || '',
-          price: item.price || '',
-          link: item.link || '',
-          description: item.description || '',
-          category: item.category || 'General',
-          purchased: false,
-          addedAt: Date.now()
-        });
-      } catch (err) {
-        console.error("Error seeding item:", err);
-      }
-    }
-  };
-
   const handleLogin = (e) => {
     e.preventDefault();
     const formattedName = loginName.trim();
@@ -197,11 +119,7 @@ export default function App() {
   };
 
   const togglePurchased = async (item) => {
-    if (!dbConnected || typeof db === 'undefined') {
-      setItems(items.map(i => i.id === item.id ? { ...i, purchased: !i.purchased } : i));
-      return;
-    }
-    const itemRef = doc(db, 'artifacts', 'secretsanta', 'public', 'data', WISH_COLLECTION, item.id);
+    const itemRef = doc(db, WISH_COLLECTION, item.id);
     try {
       await updateDoc(itemRef, {
         purchased: !item.purchased
@@ -215,29 +133,9 @@ export default function App() {
     e.preventDefault();
     if (!newItem.title.trim() || !addingFor) return;
 
-    // Use the category from the addingFor state if it exists, otherwise use the typed one, otherwise General
     const finalCategory = addingFor.category || newItem.category || 'General';
-
-    if (!dbConnected || typeof db === 'undefined') {
-      const newItemObj = {
-        id: `local-${Date.now()}`,
-        recipient: addingFor.person,
-        title: newItem.title,
-        brand: newItem.brand,
-        price: newItem.price,
-        link: newItem.link,
-        description: newItem.description,
-        category: finalCategory,
-        purchased: false,
-        addedAt: Date.now()
-      };
-      setItems([...items, newItemObj]);
-      setNewItem({ title: '', brand: '', price: '', link: '', description: '', category: '' });
-      setAddingFor(null);
-      return;
-    }
-
-    const itemsRef = collection(db, 'artifacts', 'secretsanta', 'public', 'data', WISH_COLLECTION);
+    const itemsRef = collection(db, WISH_COLLECTION);
+    
     try {
       await addDoc(itemsRef, {
         recipient: addingFor.person,
@@ -248,7 +146,8 @@ export default function App() {
         description: newItem.description,
         category: finalCategory,
         purchased: false,
-        addedAt: Date.now()
+        addedAt: Date.now(),
+        addedBy: currentUser
       });
       setNewItem({ title: '', brand: '', price: '', link: '', description: '', category: '' });
       setAddingFor(null);
@@ -275,12 +174,7 @@ export default function App() {
   };
 
   const saveEdit = async (id) => {
-    if (!dbConnected || typeof db === 'undefined') {
-      setItems(items.map(i => i.id === id ? { ...i, ...editForm } : i));
-      setEditingId(null);
-      return;
-    }
-    const itemRef = doc(db, 'artifacts', 'secretsanta', 'public', 'data', WISH_COLLECTION, id);
+    const itemRef = doc(db, WISH_COLLECTION, id);
     try {
       await updateDoc(itemRef, {
         ...editForm
@@ -292,13 +186,7 @@ export default function App() {
   };
 
   const deleteItem = async (id) => {
-    if (!dbConnected || typeof db === 'undefined') {
-      setItems(items.filter(i => i.id !== id));
-      setConfirmDeleteId(null);
-      return;
-    }
-
-    const itemRef = doc(db, 'artifacts', 'secretsanta', 'public', 'data', WISH_COLLECTION, id);
+    const itemRef = doc(db, WISH_COLLECTION, id);
     try {
       await deleteDoc(itemRef);
       setConfirmDeleteId(null);
@@ -352,7 +240,6 @@ export default function App() {
 
   // --- Dashboard View ---
   
-  // Create a display array with the Current User at the very top, followed by everyone else
   const displayNames = [
     currentUser, 
     ...ALLOWED_NAMES.filter(name => name !== currentUser)
@@ -447,6 +334,8 @@ export default function App() {
                             {catItems.map(item => {
                               // Completely hide purchased visual indicators if looking at own list
                               const showAsPurchased = !isMyList && item.purchased;
+                              // User can edit if it's their own list, or if they are Shema/Sammy
+                              const canEditOrDelete = isMyList || ['Shema', 'Sammy'].includes(currentUser);
 
                               return (
                                 <li key={item.id} className={`flex flex-col gap-4 p-4 rounded-2xl transition-colors ${showAsPurchased ? 'bg-gray-50 border border-gray-200 opacity-80' : 'bg-white border-2 border-rose-50 hover:border-rose-100'}`}>
@@ -472,7 +361,12 @@ export default function App() {
                                           <h4 className={`text-lg font-bold ${showAsPurchased ? 'text-gray-500 line-through' : 'text-gray-800'}`}>
                                             {item.title}
                                           </h4>
-                                          {['Shema', 'Sammy'].includes(currentUser) && (
+                                          {item.addedBy && item.addedBy !== person && (
+                                            <span className="text-xs bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-md font-semibold border border-indigo-100">
+                                              Added by {item.addedBy}
+                                            </span>
+                                          )}
+                                          {canEditOrDelete && (
                                             <div className="flex items-center gap-1 ml-2">
                                               <button onClick={() => startEditing(item)} className="text-xs bg-rose-100 text-rose-700 px-2 py-1 rounded hover:bg-rose-200 font-semibold">Edit</button>
                                               
@@ -523,7 +417,7 @@ export default function App() {
                                             ) : (
                                               <>
                                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                                Mark
+                                                Mark as purchased
                                               </>
                                             )}
                                           </button>
@@ -585,7 +479,7 @@ export default function App() {
                       <div className={`border-t pt-4 flex justify-center ${isMyList ? 'border-rose-100' : 'border-emerald-100'}`}>
                         <button 
                           onClick={() => {
-                            setAddingFor({ person, category: null }); // Null category allows them to type a new one
+                            setAddingFor({ person, category: null });
                             setNewItem({ title: '', brand: '', price: '', link: '', description: '', category: '' });
                           }}
                           className="flex items-center gap-2 text-rose-600 font-bold hover:text-rose-700 transition-colors p-2 rounded-xl hover:bg-rose-50 w-full sm:w-auto justify-center border border-dashed border-rose-200"
